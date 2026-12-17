@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propulsor iónico de bancada</title>
+<meta name="claude:search" content="Guia de construção de um propulsor de vento iónico de três andares numa conduta de acrílico, para medir numa bancada. Tem plano por fases com caixas para marcar, lista de compras com preços aproximados, esquemas de montagem e elétrico, firmware MicroPython para o Raspberry Pi Pico W e protocolo de teste. Parece um manual técnico de oficina com desenhos cotados.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f6f6f7,#1c1d20);--ink:light-dark(#111,#eceef1);--mute:light-dark(#555a62,#a2a7b0);--line:light-dark(#c9cbd0,#2c2e33);--acc:#ff4f00;--air:light-dark(#4a6f9a,#8fb3dc);--gnd:light-dark(#6b7078,#8d929b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5vw,52px);letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:16px}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.alt{background:var(--card)}
+.lede{color:var(--mute);font-size:clamp(17px,1.6vw,19px);max-width:62ch;margin-top:12px}
+.nav{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;font-size:15px}
+.nav a{color:var(--ink);text-decoration-color:var(--acc);text-underline-offset:4px}
+figure{margin:24px 0 0}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:Geist,sans-serif;fill:var(--ink)}
+svg .m{fill:var(--mute);font-size:13px}
+.scroll{overflow-x:auto}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:20px;margin-top:24px;border-top:1px solid var(--line);padding-top:20px}
+.figs b{display:block;font-size:clamp(26px,3vw,36px);font-weight:600;line-height:1.05}
+.figs span{color:var(--mute);font-size:14px}
+.warn{background:var(--acc);color:#140600}
+.warn h2{color:#140600}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 36px;margin:0;padding:0;list-style:none}
+.rules li{border-top:2px solid #140600;padding-top:10px;font-size:16px}
+.phase{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px 40px}
+.phase>div{border-top:1px solid var(--line);padding-top:14px}
+.phase small{color:var(--mute);font-size:14px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--acc);flex:none}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500}
+td.n{text-align:right;white-space:nowrap}
+tfoot td{font-weight:600;font-size:17px;border-bottom:0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2em minmax(0,1fr);gap:10px;font-size:15px}
+.steps li::before{content:counter(s);font-weight:600;color:var(--acc);font-size:17px}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+pre{background:#141517;color:#e6e8eb;padding:16px;border-radius:8px;font:13px/1.5 "Geist Mono",monospace;overflow-x:auto;max-height:520px}
+button{font:500 15px Geist,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--ink);color:var(--bg);cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.big{font-size:clamp(28px,3.4vw,40px);font-weight:600;color:var(--acc);line-height:1.1}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}td.n{text-align:start}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band">
+ <div class="in">
+  <h1>Propulsor iónico de bancada</h1>
+  <p class="lede">Três andares de fio e tubo dentro de uma conduta de acrílico de 20 × 9 cm, numa balança ligada ao Pico W. Mede impulso, tensão, corrente e eficiência, sem hélices nem peças móveis.</p>
+  <nav class="nav scroll"><a href="#seguranca">Segurança</a><a href="#plano">Plano</a><a href="#compras">Compras</a><a href="#conduta">Conduta</a><a href="#eletrico">Esquema elétrico</a><a href="#balanca">Balança</a><a href="#firmware">Firmware</a><a href="#teste">Teste</a></nav>
+  <figure aria-label="Corte lateral cotado da conduta com três andares">
+   <div class="scroll"><svg viewBox="0 0 680 300" style="min-width:560px" role="img"><title>Corte lateral da conduta</title><desc>Conduta de 28 cm de comprimento e 9 cm de altura. Três andares, cada um com três fios emissores e, 3 cm atrás, três tubos coletores de 10 mm. O ar entra à esquerda e sai à direita mais rápido.</desc>
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs>
+    <line x1="88" y1="70" x2="592" y2="70" stroke="var(--ink)" stroke-width="4"/>
+    <line x1="88" y1="232" x2="592" y2="232" stroke="var(--ink)" stroke-width="4"/>
+    <line x1="30" y1="112" x2="80" y2="112" stroke="var(--air)" stroke-width="1.5" marker-end="url(#ar)"/>
+    <line x1="600" y1="112" x2="664" y2="112" stroke="var(--air)" stroke-width="4" marker-end="url(#ar)"/>
+    <g id="stg">
+     <circle cx="142" cy="97" r="3.5" fill="var(--acc)"/><circle cx="142" cy="151" r="3.5" fill="var(--acc)"/><circle cx="142" cy="205" r="3.5" fill="var(--acc)"/>
+     <circle cx="205" cy="97" r="9" fill="var(--gnd)"/><circle cx="205" cy="151" r="9" fill="var(--gnd)"/><circle cx="205" cy="205" r="9" fill="var(--gnd)"/>
+     <g fill="var(--acc)" opacity=".55"><circle cx="160" cy="97" r="1.6"/><circle cx="175" cy="97" r="1.6"/><circle cx="188" cy="97" r="1.6"/><circle cx="160" cy="151" r="1.6"/><circle cx="175" cy="151" r="1.6"/><circle cx="188" cy="151" r="1.6"/><circle cx="160" cy="205" r="1.6"/><circle cx="175" cy="205" r="1.6"/><circle cx="188" cy="205" r="1.6"/></g>
+    </g>
+    <use href="#stg" x="162"/><use href="#stg" x="324"/>
+    <line x1="142" y1="88" x2="142" y2="40" stroke="var(--mute)" stroke-dasharray="3 3"/>
+    <text x="150" y="40" font-size="14">Emissor: fio NiCr 0,1 mm, +25 kV</text>
+    <line x1="367" y1="88" x2="420" y2="22" stroke="var(--mute)" stroke-dasharray="3 3"/>
+    <text x="428" y="24" font-size="14">Coletor: tubo de alumínio Ø10 mm</text>
+    <g stroke="var(--mute)"><line x1="142" y1="248" x2="196" y2="248"/><line x1="214" y1="248" x2="304" y2="248"/><line x1="88" y1="282" x2="592" y2="282"/><line x1="612" y1="70" x2="612" y2="232"/></g>
+    <text class="m" x="169" y="266" text-anchor="middle">3 cm</text>
+    <text class="m" x="259" y="266" text-anchor="middle">5 cm</text>
+    <text class="m" x="340" y="276" text-anchor="middle">28 cm</text>
+    <text class="m" x="620" y="190">9 cm</text>
+    <text class="m" x="36" y="100">Ar</text>
+   </svg></div>
+  </figure>
+  <div class="figs">
+   <div><b>3</b><span>andares, 9 fios, 9 tubos</span></div>
+   <div><b>0,018 m²</b><span>secção da conduta</span></div>
+   <div><b>~25 kV</b><span>tensão de trabalho</span></div>
+   <div><b>≤1 mA</b><span>corrente da fonte</span></div>
+   <div><b>~105 €</b><span>material, aproximado</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="band warn" id="seguranca">
+ <div class="in">
+  <h2>Antes de ligar, sempre</h2>
+  <ul class="rules">
+   <li>Fonte de alta tensão com corrente máxima de 1 mA. Nunca acrescentar condensadores.</li>
+   <li>Nunca sozinho. A outra pessoa sabe onde está o interruptor.</li>
+   <li>Desligar a ficha, esperar 30 s e tocar com a vara de descarga em emissores, barramento e coletores antes de mexer.</li>
+   <li>Uma mão no bolso sempre que o circuito estiver ligado.</li>
+   <li>30 cm livres à volta do propulsor: nada de metal, papel ou cabos soltos.</li>
+   <li>O Pico W anda a power bank e fala por WiFi. Nunca ligado ao portátil por USB com a alta tensão ligada.</li>
+   <li>Sessões curtas e janela aberta: a descarga produz ozono.</li>
+   <li>Ninguém com pacemaker ou implantes eletrónicos perto da bancada.</li>
+  </ul>
+ </div>
+</section>
+
+<section class="band" id="plano">
+ <div class="in">
+  <h2>Plano em sete fases</h2>
+  <p class="note">As caixas ficam guardadas neste navegador.</p>
+  <div class="phase" id="phases"></div>
+ </div>
+</section>
+
+<section class="band alt" id="compras">
+ <div class="in">
+  <h2>Lista de compras</h2>
+  <p class="note">Preços aproximados em lojas de bricolage e lojas online de eletrónica. Marca o que já compraste.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Comprado</th><th>Material</th><th>Qtd.</th><th>Para quê</th><th>€ aprox.</th></tr></thead><tbody id="bom"></tbody><tfoot><tr><td></td><td>Total aproximado</td><td></td><td id="left"></td><td class="n" id="tot"></td></tr></tfoot></table></div>
+  <p class="note" style="margin-top:12px">No módulo de alta tensão procura "módulo alta tensão DC 30 kV entrada 12 V". Evita os que anunciam "400 kV": o número é falso e a corrente é desconhecida. Confirma a polaridade na descrição ou pelo teste no escuro (fase 6).</p>
+ </div>
+</section>
+
+<section class="band" id="conduta">
+ <div class="in two">
+  <div>
+   <h2>Montar a conduta</h2>
+   <figure style="margin-top:0"><svg viewBox="0 0 680 330" role="img"><title>Vista de cima da conduta</title><desc>Vista de cima, fora de escala na largura. Os fios emissores atravessam a conduta de parede a parede e ligam a um barramento de alta tensão do lado de cima. Os tubos coletores atravessam a conduta e ligam a um barramento de terra do lado de baixo.</desc>
+    <defs><marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs>
+    <rect x="144" y="96" width="392" height="140" fill="none" stroke="var(--line)"/>
+    <line x1="144" y1="96" x2="536" y2="96" stroke="var(--ink)" stroke-width="5"/>
+    <line x1="144" y1="236" x2="536" y2="236" stroke="var(--ink)" stroke-width="5"/>
+    <g stroke="var(--acc)" stroke-width="1.5"><line x1="186" y1="76" x2="186" y2="236"/><line x1="312" y1="76" x2="312" y2="236"/><line x1="438" y1="76" x2="438" y2="236"/></g>
+    <line x1="186" y1="76" x2="438" y2="76" stroke="var(--acc)" stroke-width="3"/>
+    <line x1="120" y1="76" x2="186" y2="76" stroke="var(--acc)" stroke-width="3"/>
+    <g fill="var(--gnd)"><rect x="228" y="96" width="14" height="152"/><rect x="354" y="96" width="14" height="152"/><rect x="480" y="96" width="14" height="152"/></g>
+    <line x1="228" y1="256" x2="560" y2="256" stroke="var(--gnd)" stroke-width="3"/>
+    <g stroke="var(--gnd)" stroke-width="2"><line x1="235" y1="248" x2="235" y2="256"/><line x1="361" y1="248" x2="361" y2="256"/><line x1="487" y1="248" x2="487" y2="256"/></g>
+    <line x1="60" y1="166" x2="134" y2="166" stroke="var(--air)" stroke-width="1.5" marker-end="url(#ar2)"/>
+    <line x1="548" y1="166" x2="640" y2="166" stroke="var(--air)" stroke-width="4" marker-end="url(#ar2)"/>
+    <text x="186" y="58" font-size="14">Barramento de alta tensão (+)</text>
+    <text x="60" y="66" font-size="13" class="m">do módulo</text>
+    <text x="228" y="286" font-size="14">Barramento de terra: ponta dos tubos</text>
+    <text class="m" x="250" y="158">fio</text>
+    <text class="m" x="376" y="158">tubo</text>
+    <text class="m" x="60" y="156">entrada</text>
+    <text class="m" x="568" y="156">saída</text>
+    <text class="m" x="144" y="316">Lado AT: fios saem, tubos ficam rentes. Lado terra: fios colados, tubos saem.</text>
+   </svg></figure>
+  </div>
+  <div>
+   <ol class="steps">
+    <li><span>Corta o acrílico (risca 5–6 vezes com x-ato e parte na aresta da mesa): 2 paredes laterais de 28 × 9 cm e 2 tampas de 28 × 20,6 cm.</span></li>
+    <li><span>Fura as duas paredes laterais juntas, presas com fita, para os furos ficarem alinhados. Fios: Ø1 mm a 3, 12 e 21 cm da entrada. Tubos: Ø10 mm a 6,5, 15,5 e 24,5 cm. Todos a 1,5, 4,5 e 7,5 cm de altura. Broca devagar, sem pressão.</span></li>
+    <li><span>Cola a tampa de baixo às paredes laterais. A tampa de cima fica presa com parafusos de nylon, para poderes abrir.</span></li>
+    <li><span>Corta 9 tubos de 21 cm e lixa as pontas até ficarem redondas: arestas vivas fazem faíscas. No lado da alta tensão ficam rentes à parede; no lado da terra saem 7 mm.</span></li>
+    <li><span>Passa cada fio de NiCr pelos dois furos, estica bem e cola-o por fora no lado da terra com uma gota de epóxi, cortando o excesso e tapando-o com mais cola.</span></li>
+    <li><span>No lado da alta tensão, enrola as pontas dos fios no barramento (fio de cobre de 1,5 mm²) e tapa cada junção com uma gota lisa de cola quente, para não haver pontas.</span></li>
+    <li><span>No lado da terra, aperta um fio de cobre nu às 9 pontas dos tubos com as abraçadeiras metálicas.</span></li>
+    <li><span>Mede com o multímetro: entre o barramento de alta tensão e o de terra tem de dar circuito aberto.</span></li>
+   </ol>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="eletrico">
+ <div class="in two">
+  <div>
+   <h2>Esquema elétrico</h2>
+   <figure style="margin-top:0"><div class="scroll"><svg viewBox="0 0 680 400" style="min-width:560px" role="img"><title>Esquema elétrico da bancada</title><desc>Fonte de 12 V, conversor ajustável e módulo de alta tensão. O positivo passa por uma resistência de 3 MΩ até aos emissores. Um divisor de 300 MΩ para 30 kΩ leva a tensão ao pino GP26. Os coletores voltam pelo shunt de 1 kΩ, ligado ao GP27, até à terra comum. O HX711 liga aos pinos GP16 e GP17.</desc>
+    <defs><marker id="ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs>
+    <g fill="none" stroke="var(--ink)" stroke-width="1"><rect x="30" y="30" width="120" height="44" rx="4"/><rect x="180" y="30" width="130" height="44" rx="4"/><rect x="340" y="30" width="170" height="44" rx="4"/>
+     <rect x="390" y="122" width="120" height="44" rx="4"/><rect x="380" y="200" width="140" height="50" rx="4"/><rect x="390" y="290" width="120" height="40" rx="4"/>
+     <rect x="200" y="168" width="140" height="50" rx="4"/><rect x="30" y="120" width="150" height="44" rx="4"/><rect x="30" y="200" width="150" height="110" rx="4"/></g>
+    <text x="90" y="57" text-anchor="middle" font-size="14">Fonte 12 V</text>
+    <text x="245" y="57" text-anchor="middle" font-size="14">Conversor buck</text>
+    <text x="425" y="57" text-anchor="middle" font-size="14">Módulo AT 30 kV</text>
+    <text x="450" y="149" text-anchor="middle" font-size="14">R lim. 3 MΩ</text>
+    <text x="450" y="222" text-anchor="middle" font-size="14">Propulsor</text>
+    <text class="m" x="450" y="240" text-anchor="middle">emissores → coletores</text>
+    <text x="450" y="315" text-anchor="middle" font-size="14">Shunt 1 kΩ</text>
+    <text x="270" y="190" text-anchor="middle" font-size="14">Divisor</text>
+    <text class="m" x="270" y="208" text-anchor="middle">300 MΩ : 30 kΩ</text>
+    <text x="105" y="147" text-anchor="middle" font-size="14">HX711 + célula</text>
+    <text x="105" y="224" text-anchor="middle" font-size="14" font-weight="600">Pico W</text>
+    <text class="m" x="44" y="248">GP26: tensão</text>
+    <text class="m" x="44" y="270">GP27: corrente</text>
+    <text class="m" x="44" y="292">GP16/17: balança</text>
+    <g fill="none" stroke-width="1.5">
+     <line x1="150" y1="52" x2="178" y2="52" stroke="var(--ink)" marker-end="url(#ar3)"/>
+     <line x1="310" y1="52" x2="338" y2="52" stroke="var(--ink)" marker-end="url(#ar3)"/>
+     <path d="M450 74V120" stroke="var(--acc)" stroke-width="2.5"/>
+     <path d="M450 166V198" stroke="var(--acc)" stroke-width="2.5"/>
+     <path d="M450 183H342" stroke="var(--acc)" stroke-width="1.5" marker-end="url(#ar3)"/>
+     <path d="M450 250V288" stroke="var(--gnd)" stroke-width="2.5"/>
+     <path d="M450 270H362V262H190" stroke="var(--gnd)" marker-end="url(#ar3)"/>
+     <path d="M200 193H190V244H182" stroke="var(--ink)" marker-end="url(#ar3)"/>
+     <path d="M105 164V198" stroke="var(--ink)" marker-end="url(#ar3)"/>
+     <path d="M450 330V360" stroke="var(--gnd)" stroke-width="2.5"/>
+     <path d="M270 218V360" stroke="var(--gnd)"/>
+     <path d="M105 310V360" stroke="var(--gnd)"/>
+     <path d="M500 74V96H600V360H105" stroke="var(--gnd)" stroke-width="2.5"/>
+    </g>
+    <text class="m" x="458" y="100">+</text>
+    <text class="m" x="508" y="90">−</text>
+    <text class="m" x="340" y="384" text-anchor="middle">Terra comum (−AT): vara de descarga liga aqui</text>
+   </svg></div></figure>
+  </div>
+  <div>
+   <h3>Proteções do Pico W</h3>
+   <ol class="steps">
+    <li><span>Divisor: 3 resistências de 100 MΩ / 10 kV em série com 30 kΩ 1%. A 30 kV o GP26 recebe 3,0 V.</span></li>
+    <li><span>Shunt de 1 kΩ entre os coletores e a terra: 1 mA dá 1 V no GP27. A corrente do divisor não passa no shunt, por isso só medes a do propulsor.</span></li>
+    <li><span>Cada ligação aos pinos passa por 10 kΩ e por um BAT54S ligado a 3V3 e GND, que corta qualquer pico acima de ~3,6 V.</span></li>
+    <li><span>Um descarregador de gás de 90 V em paralelo com a resistência de 30 kΩ e outro com o shunt: se saltar um arco, a energia vai para a terra e não para o Pico.</span></li>
+    <li><span>As 3 resistências de 1 MΩ em série com o positivo limitam a corrente de uma faísca. A 1 mA perdes 3 kV nelas; a tensão medida é já a dos emissores.</span></li>
+    <li><span>HX711: VCC 3V3, GND, DT no GP16, SCK no GP17. Pico alimentado pela power bank.</span></li>
+   </ol>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="balanca">
+ <div class="in two">
+  <div>
+   <h2>Montagem na balança</h2>
+   <figure style="margin-top:0"><svg viewBox="0 0 680 330" role="img"><title>Montagem na balança</title><desc>A célula de carga está presa numa ponta a um bloco fixo e tem uma plataforma na outra ponta. O propulsor fica em pé na plataforma, a soprar para cima. Os cabos de alta tensão e de terra saem soltos para o lado até ao módulo e ao shunt, fora da balança.</desc>
+    <defs><marker id="ar4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs>
+    <line x1="40" y1="296" x2="640" y2="296" stroke="var(--ink)" stroke-width="3"/>
+    <rect x="110" y="256" width="60" height="40" fill="var(--gnd)"/>
+    <rect x="110" y="242" width="200" height="14" fill="#a8adb5"/>
+    <rect x="262" y="230" width="36" height="12" fill="var(--gnd)"/>
+    <rect x="200" y="220" width="160" height="10" fill="var(--ink)"/>
+    <rect x="236" y="70" width="88" height="150" fill="none" stroke="var(--ink)" stroke-width="3"/>
+    <g stroke="var(--acc)" stroke-width="2"><line x1="244" y1="190" x2="316" y2="190"/><line x1="244" y1="140" x2="316" y2="140"/><line x1="244" y1="90" x2="316" y2="90"/></g>
+    <g stroke="var(--gnd)" stroke-width="6"><line x1="246" y1="172" x2="314" y2="172"/><line x1="246" y1="122" x2="314" y2="122"/></g>
+    <g stroke="var(--air)" stroke-width="2.5"><line x1="256" y1="62" x2="256" y2="22" marker-end="url(#ar4)"/><line x1="280" y1="62" x2="280" y2="16" marker-end="url(#ar4)"/><line x1="304" y1="62" x2="304" y2="22" marker-end="url(#ar4)"/></g>
+    <line x1="350" y1="120" x2="350" y2="190" stroke="var(--acc)" stroke-width="2.5" marker-end="url(#ar4)"/>
+    <path d="M324 100C400 100 400 60 470 60" fill="none" stroke="var(--acc)" stroke-width="2"/>
+    <path d="M324 200C400 200 400 170 470 170" fill="none" stroke="var(--gnd)" stroke-width="2"/>
+    <rect x="470" y="40" width="160" height="44" rx="4" fill="none" stroke="var(--ink)"/>
+    <rect x="470" y="150" width="160" height="44" rx="4" fill="none" stroke="var(--ink)"/>
+    <text x="550" y="67" text-anchor="middle" font-size="14">Módulo AT</text>
+    <text x="550" y="177" text-anchor="middle" font-size="14">Shunt e Pico W</text>
+    <text class="m" x="358" y="160">impulso</text>
+    <text class="m" x="320" y="30">ar</text>
+    <text class="m" x="40" y="236">célula 1 kg</text>
+    <text class="m" x="40" y="320">bloco fixo à mesa; a célula só toca nele por uma ponta</text>
+    <text class="m" x="470" y="226">cabos soltos, em curva larga</text>
+   </svg></figure>
+  </div>
+  <div>
+   <ol class="steps">
+    <li><span>Aparafusa uma ponta da célula de carga a um bloco de MDF fixo à mesa e a outra ponta a uma plataforma de MDF, com um espaçador para a célula poder dobrar.</span></li>
+    <li><span>Põe o propulsor em pé na plataforma, com a saída para cima. O ar sobe, o impulso empurra para baixo e a balança mostra mais peso.</span></li>
+    <li><span>O módulo AT, a fonte e o Pico ficam fora da balança. Só os dois cabos chegam ao propulsor, em curvas largas e soltas, para não puxarem.</span></li>
+    <li><span>Calibra com 10 moedas de 2 € (85 g) antes de ligar a alta tensão.</span></li>
+   </ol>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="firmware">
+ <div class="in">
+  <h2>Firmware do Pico W</h2>
+  <ol class="steps" style="margin-bottom:18px">
+   <li><span>Instala o MicroPython no Pico W: segura BOOTSEL, liga o USB e arrasta o ficheiro .uf2 oficial para o disco que aparece.</span></li>
+   <li><span>No Thonny, cola este código, muda a senha e grava no Pico como <code>main.py</code>.</span></li>
+   <li><span>Desliga do portátil e liga à power bank. Liga-te à rede <code>bancada-ion</code> e abre <code>http://192.168.4.1</code>.</span></li>
+   <li><span>Na página: Tara sem nada em cima, põe as moedas, escreve 85 e carrega em Calibrar. A calibração fica gravada no Pico.</span></li>
+  </ol>
+  <p><button id="cp">Copiar código</button> <span id="cpm" class="note"></span></p>
+  <pre id="fw"># Bancada do propulsor iónico / Ionic thruster test bench — Raspberry Pi Pico W (MicroPython)
+# PT: Mede impulso (HX711), tensão nos emissores (divisor) e corrente (shunt).
+#     Cria a rede WiFi "bancada-ion"; abre http://192.168.4.1 no portátil ou telemóvel.
+# EN: Measures thrust (HX711), emitter voltage (divider) and current (shunt).
+#     Creates the WiFi network "bancada-ion"; open http://192.168.4.1 on a laptop or phone.
+
+import network, socket, time, json, machine
+from machine import Pin, ADC
+
+SSID = 'bancada-ion'
+PASS = 'muda-esta-senha'     # mínimo 8 caracteres / at least 8 characters
+K_HV = 10001.0               # (300 MΩ + 30 kΩ) / 30 kΩ
+R_SHUNT = 1000.0             # ohm
+AREA = 0.20 * 0.09           # m², secção da conduta / duct cross-section
+G = 9.80665                  # 1 g = 9,80665 mN
+
+dt = Pin(16, Pin.IN, Pin.PULL_UP)
+sck = Pin(17, Pin.OUT, value=0)
+adc_v = ADC(26)
+adc_i = ADC(27)
+
+try:
+    with open('cal.json') as f:
+        offset, scale = json.load(f)
+except Exception:
+    offset, scale = 0.0, 1.0   # calibra antes de medir / calibrate before measuring
+
+def save():
+    with open('cal.json', 'w') as f:
+        json.dump([offset, scale], f)
+
+def hx_raw():
+    t = time.ticks_ms()
+    while dt.value():
+        if time.ticks_diff(time.ticks_ms(), t) &gt; 300:
+            return None
+    st = machine.disable_irq()
+    v = 0
+    for _ in range(24):
+        sck.value(1)
+        v = (v &lt;&lt; 1) | dt.value()
+        sck.value(0)
+    sck.value(1); sck.value(0)        # 25.º impulso: canal A, ganho 128 / 25th pulse: channel A, gain 128
+    machine.enable_irq(st)
+    if v &amp; 0x800000:
+        v -= 0x1000000
+    return v
+
+def hx_avg(n=4):
+    s = k = 0
+    for _ in range(n):
+        r = hx_raw()
+        if r is not None:
+            s += r; k += 1
+    return s / k if k else None
+
+def adc_avg(a, n=64):
+    s = 0
+    for _ in range(n):
+        s += a.read_u16()
+    return s / n * 3.3 / 65535
+
+def measure():
+    r = hx_avg()
+    g = (r - offset) / scale if r is not None else None
+    kv = adc_avg(adc_v) * K_HV / 1000
+    ma = adc_avg(adc_i) / R_SHUNT * 1000
+    mn = g * G if g is not None else None
+    w = kv * ma                        # kV × mA = W
+    return {'t': time.ticks_ms(), 'g': g, 'mN': mn, 'kV': kv, 'mA': ma, 'W': w,
+            'mN_W': mn / w if (mn is not None and w &gt; 0.05) else None,
+            'N_m2': mn / 1000 / AREA if mn is not None else None}
+
+PAGE = r"""&lt;!doctype html&gt;&lt;meta charset=utf-8&gt;&lt;meta name=viewport content="width=device-width"&gt;
+&lt;title&gt;Bancada iónica&lt;/title&gt;
+&lt;style&gt;body{font:16px sans-serif;margin:16px;background:#141517;color:#eee}
+.g{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}b{font-size:30px;display:block}
+button,input{font-size:16px;padding:10px;margin:4px 0}textarea{width:100%;height:180px;font:13px monospace}&lt;/style&gt;
+&lt;div class=g&gt;&lt;div&gt;&lt;b id=kV&gt;-&lt;/b&gt;kV&lt;/div&gt;&lt;div&gt;&lt;b id=mA&gt;-&lt;/b&gt;mA&lt;/div&gt;&lt;div&gt;&lt;b id=mN&gt;-&lt;/b&gt;mN&lt;/div&gt;
+&lt;div&gt;&lt;b id=W&gt;-&lt;/b&gt;W&lt;/div&gt;&lt;div&gt;&lt;b id=mN_W&gt;-&lt;/b&gt;mN/W&lt;/div&gt;&lt;div&gt;&lt;b id=N_m2&gt;-&lt;/b&gt;N/m²&lt;/div&gt;&lt;/div&gt;
+&lt;p&gt;&lt;button onclick="fetch('/tare')"&gt;Tara&lt;/button&gt;
+&lt;input id=cg value=85 size=4&gt; g &lt;button onclick="fetch('/cal?g='+cg.value)"&gt;Calibrar&lt;/button&gt;
+&lt;button id=rb onclick="rec=!rec;rb.textContent=rec?'Parar registo':'Registar'"&gt;Registar&lt;/button&gt;&lt;/p&gt;
+&lt;textarea id=log&gt;t_ms,kV,mA,mN,W&lt;/textarea&gt;
+&lt;script&gt;let rec=false;const f=x=&gt;x==null?'-':x.toFixed(2);
+setInterval(async()=&gt;{try{const d=await(await fetch('/d')).json();
+for(const k of['kV','mA','mN','W','mN_W','N_m2'])document.getElementById(k).textContent=f(d[k]);
+if(rec)log.value+='\n'+[d.t,d.kV,d.mA,d.mN,d.W].map(f).join(',')}catch(e){}},1000)
+""" + "&lt;/scr" + "ipt&gt;"
+
+ap = network.WLAN(network.AP_IF)
+ap.config(essid=SSID, password=PASS)
+ap.active(True)
+while not ap.active():
+    time.sleep(0.1)
+print('Liga-te a', SSID, 'e abre http://' + ap.ifconfig()[0])
+
+s = socket.socket()
+s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+s.bind(('0.0.0.0', 80))
+s.listen(2)
+
+while True:
+    c, _ = s.accept()
+    try:
+        req = c.recv(512).decode()
+        path = req.split(' ')[1] if ' ' in req else '/'
+        ctype = 'application/json'
+        if path.startswith('/d'):
+            body = json.dumps(measure())
+        elif path.startswith('/tare'):
+            r = hx_avg(10)
+            if r is not None:
+                offset = r; save()
+            body = '{"ok":true}'
+        elif path.startswith('/cal'):
+            g = float(path.split('g=')[1])
+            r = hx_avg(10)
+            if r is not None and g &gt; 0:
+                scale = (r - offset) / g; save()
+            body = '{"ok":true}'
+        else:
+            body, ctype = PAGE, 'text/html; charset=utf-8'
+        c.send(('HTTP/1.0 200 OK\r\nContent-Type: %s\r\n\r\n' % ctype).encode())
+        c.send(body.encode())
+    except Exception as e:
+        print('erro:', e)
+    finally:
+        c.close()
+</pre>
+ </div>
+</section>
+
+<section class="band" id="teste">
+ <div class="in two">
+  <div>
+   <h2>Primeiro arranque</h2>
+   <ol class="steps">
+    <li><span>Liga só o andar 1: desliga os fios dos andares 2 e 3 do barramento de alta tensão.</span></li>
+    <li><span>Conversor buck no mínimo. Liga e sobe devagar até a corrente começar a subir (início da descarga, ~10–12 kV).</span></li>
+    <li><span>Às escuras: brilho violeta liso ao longo do fio é polaridade positiva, a certa. Pontinhos separados quer dizer negativa: troca os cabos do módulo.</span></li>
+    <li><span>Sobe em passos de ~2 kV e regista 10 s em cada passo com o botão Registar.</span></li>
+    <li><span>Ao primeiro estalido ou faísca, desce 2 kV. Esse é o teu máximo.</span></li>
+    <li><span>Repete com 2 andares e depois com 3. Desliga, espera 30 s e descarrega antes de mexer.</span></li>
+    <li><span>Janela e porta fechadas, sem ventoinhas. Regista o zero antes e depois de cada série: se o zero mudar, a série não conta.</span></li>
+   </ol>
+  </div>
+  <div>
+   <h2>O que esperar</h2>
+   <p>A física dá um teto simples: o impulso é a corrente vezes a distância a dividir pela mobilidade dos iões.</p>
+   <p class="big">T ≈ I · d / μ ≈ 0,15 N por mA</p>
+   <p>Com d = 3 cm e μ ≈ 2×10⁻⁴ m²/(V·s). Uma fonte de 1 mA dá então no máximo ~15 g na balança. Na prática conta com menos, uns 3–10 g, por causa do atrito do ar e das perdas na conduta.</p>
+   <p>Com uma fonte limitada a 1 mA, juntar andares não sobe o impulso máximo, porque a corrente é dividida entre eles. O que muda é que chegas ao mesmo impulso com menos tensão. Isto já é um resultado a medir. O ganho de impulso por área dos vários andares só aparece com uma fonte de mais corrente, numa fase seguinte e com regras de segurança ainda mais apertadas.</p>
+   <p class="note">Valores de referência publicados: até 26 N/m² com 10 andares (MIT, 2024) e 2–4 mN/W.</p>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return{}}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const PH=[
+ ['Segurança e local','1 dia',['Mesa só para a bancada, longe de papel e metal','Fazer a vara de descarga','Ler as regras de segurança com quem vai ajudar','Interruptor da fonte ao alcance, fora da zona de 30 cm']],
+ ['Comprar o material','1–3 semanas',['Encomendar módulo AT, resistências AT e HX711 online','Comprar acrílico, tubo, MDF e cola na loja de bricolage','Confirmar a polaridade do módulo na descrição']],
+ ['Conduta','1 fim de semana',['Cortar as 4 peças de acrílico','Furar as paredes laterais juntas','Colar a tampa de baixo','Cortar e lixar os 9 tubos','Montar os tubos']],
+ ['Elétrodos','1 tarde',['Esticar e colar os 9 fios de NiCr','Fazer o barramento de alta tensão e tapar junções','Fazer o barramento de terra com abraçadeiras','Confirmar circuito aberto com o multímetro']],
+ ['Balança e Pico W','1 tarde',['Montar célula de carga, bloco e plataforma','Soldar HX711 e ligar ao Pico','Instalar MicroPython e o firmware','Tara e calibração com 85 g']],
+ ['Alta tensão e proteções','1 tarde',['Montar divisor 300 MΩ : 30 kΩ','Montar shunt de 1 kΩ','Pôr BAT54S, 10 kΩ e descarregadores de gás','Ligar módulo, buck e fonte sem o propulsor e confirmar a leitura de tensão']],
+ ['Primeiro arranque e medições','várias sessões',['Andar 1: curva de impulso por tensão','Teste da polaridade às escuras','2 andares','3 andares','Comparar N/m² e mN/W com os valores publicados']]
+];
+const ck=store.get('bi-ck');
+$('phases').innerHTML=PH.map(([h,t,items],i)=>`<div><h3>${i+1}. ${h}</h3><small>${t}</small>${items.map((x,j)=>`<label class="chk"><input type="checkbox" id="p${i}-${j}" ${ck['p'+i+'-'+j]?'checked':''}><span>${x}</span></label>`).join('')}</div>`).join('');
+
+const BOM=[
+ ['Placa de acrílico 3 mm, 50 × 50 cm','1','paredes e tampas da conduta',12],
+ ['Tubo de alumínio Ø10 mm, 1 m','2','9 coletores de 21 cm',10],
+ ['Fio de níquel-crómio Ni80 0,1 mm (bobine)','1','emissores',4],
+ ['Módulo de alta tensão DC 30 kV, entrada 12 V, ≤1 mA','1','fonte dos emissores',20],
+ ['Fonte de alimentação 12 V 2 A','1','alimenta o módulo',8],
+ ['Conversor buck ajustável com voltímetro (LM2596)','1','regular a alta tensão',4],
+ ['Cabo de silicone para alta tensão ≥30 kV, 2 m','1','ligação ao barramento',6],
+ ['Resistência de alta tensão 100 MΩ / 10 kV','3','divisor de tensão',6],
+ ['Resistência de alta tensão 1 MΩ / 10 kV','3','limitar a corrente de faíscas',4],
+ ['Resistências 30 kΩ 1%, 1 kΩ 1%, 2 × 10 kΩ','4','medição',1],
+ ['Díodo BAT54S','2','proteção dos pinos do Pico',1],
+ ['Descarregador de gás (GDT) 90 V','2','proteção contra arcos',2],
+ ['Célula de carga 1 kg com HX711','1','medir o impulso',5],
+ ['Abraçadeiras metálicas 8–12 mm','9','ligar os tubos à terra',3],
+ ['Fio de cobre 1,5 mm², 1 m','1','barramentos',2],
+ ['Parafusos e porcas M3 de nylon','20','tampa e fixações isolantes',3],
+ ['Cola epóxi 5 min e cola quente','1','colar acrílico e tapar junções',5],
+ ['Placa de MDF 20 × 30 cm','2','bloco e plataforma da balança',4],
+ ['Cabo de madeira, fio e crocodilo','1','vara de descarga',4],
+ ['Raspberry Pi Pico W','1','já tens',0],
+ ['Power bank USB','1','isolar o Pico (provavelmente já tens)',0]
+];
+const bk=store.get('bi-bom');
+$('bom').innerHTML=BOM.map(([n,q,w,p],i)=>`<tr><td><input type="checkbox" id="b${i}" aria-label="Comprado: ${n}" ${bk['b'+i]?'checked':''} style="width:20px;height:20px;accent-color:var(--acc)"></td><td>${n}</td><td>${q}</td><td>${w}</td><td class="n">${p?p+' €':'—'}</td></tr>`).join('');
+const total=BOM.reduce((s,r)=>s+r[3],0);
+$('tot').textContent='~'+total+' €';
+function left(){const s=BOM.reduce((a,r,i)=>a+($('b'+i).checked?0:r[3]),0);$('left').textContent=s<total?'falta ~'+s+' €':''}
+left();
+
+document.addEventListener('change',e=>{const t=e.target;if(t.type!=='checkbox')return;
+ if(t.id[0]==='p'){ck[t.id]=t.checked;store.set('bi-ck',ck)}else{bk[t.id]=t.checked;store.set('bi-bom',bk);left()}});
+
+$('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('fw').textContent);$('cpm').textContent='Copiado.'}catch(e){$('cpm').textContent='Não foi possível copiar: seleciona o texto à mão.'}});
+
+addEventListener('claude:export',e=>e.detail.setRows('#bom',BOM.map((r,i)=>({'Comprado':$('b'+i).checked?'sim':'não','Material':r[0],'Qtd.':r[1],'Para quê':r[2],'€ aprox.':r[3]}))));
+}
+</script>
+</body>
+</html>
