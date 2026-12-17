@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silfo, asa iónica</title>
+<meta name="claude:search" content="Conceito de uma asa voadora de 4 metros movida a vento iónico, sem hélices nem peças móveis, mostrada num modelo 3D interativo que se roda com o rato. Um controlo de tensão mostra em tempo real o impulso, a potência, a autonomia e se a asa sobe ou desce. Inclui ficha técnica, balanço de massa, comparação com o avião iónico do MIT de 2018 e uma lista honesta do que ainda é ficção científica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600&family=Inter:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#080c13;--panel:#0e1520;--ink:#e8edf4;--mute:#9aa6b8;--ion:#aebcff;--line:#1d2736;--ok:#8fd6b8}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(40px,6vw,64px);letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.4vw,38px);margin-bottom:18px}
+h3{font-size:18px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--ion)}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.hero{padding-bottom:0}
+.lede{color:var(--mute);font-size:clamp(17px,1.6vw,20px);margin-top:12px;max-width:60ch}
+#stage{position:relative;height:clamp(360px,64vh,680px);margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#070b12;overflow:hidden;cursor:grab}
+#stage canvas{display:block;width:100%;height:100%}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
+.lbl{position:absolute;left:0;top:0;pointer-events:none;font-size:13px;color:var(--ink);white-space:nowrap;display:flex;align-items:center;gap:6px;padding:2px 8px 2px 0;border-radius:999px;background:rgba(7,11,18,.72)}
+.lbl::before{content:"";width:9px;height:9px;border-radius:50%;border:2px solid var(--ion);background:#070b12;flex:none}
+.ctl{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(4,minmax(0,1fr));gap:16px 24px;align-items:end;padding-top:20px}
+.ctl label{display:block;color:var(--mute);font-size:14px;margin-bottom:6px}
+input[type=range]{width:100%;height:44px;accent-color:var(--ion);background:transparent}
+.ro b{display:block;font:600 clamp(22px,2.4vw,30px)/1.1 Sora,sans-serif}
+.ro span{color:var(--mute);font-size:14px}
+#state{grid-column:1/-1;color:var(--ion);font-size:15px;min-height:1.6em}
+.btns{display:flex;flex-wrap:wrap;gap:10px;padding-top:6px}
+button{font:500 15px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid #2b3850;border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ion);color:#0b1020;border-color:var(--ion)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ion);outline-offset:2px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:24px;border-top:1px solid var(--line);padding-top:24px}
+.figs b{display:block;font:600 clamp(30px,3.6vw,44px)/1 Sora,sans-serif}
+.figs b.a{color:var(--ion)}
+.figs span{color:var(--mute);font-size:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px)}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.2em;gap:12px;align-items:center;padding:7px 0;font-size:15px}
+.bar i{display:block;height:14px;background:#2a3850;border-radius:2px}
+.bar i.a{background:var(--ion)}
+.bar em{font-style:normal;text-align:right;color:var(--mute)}
+.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px 40px}
+.ideas div{border-top:1px solid var(--line);padding-top:16px}
+.ideas p{color:var(--mute);font-size:15px}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;margin-bottom:10px}
+.t1{background:#153a30;color:var(--ok)}
+.t2{background:#232c4d;color:var(--ion)}
+.cmp{width:100%;border-collapse:collapse;font-size:15px}
+.cmp th,.cmp td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp th{color:var(--mute);font-weight:500}
+.cmp td:last-child{color:var(--ion)}
+.scroll{overflow-x:auto}
+.risk{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px 40px}
+.risk p{color:var(--mute);font-size:15px}
+.steps{display:grid;gap:10px;margin-top:8px}
+.steps div{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;align-items:baseline;font-size:15px}
+.steps b{font:600 18px Sora,sans-serif;color:var(--ion)}
+.src{font-size:14px;color:var(--mute)}
+.src li{margin-bottom:6px}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:860px){.ctl{grid-template-columns:repeat(2,minmax(0,1fr))}.ctl>div:first-child{grid-column:1/-1}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.lbl{font-size:12px}.bar{grid-template-columns:7.5em minmax(0,1fr) 3.6em;font-size:14px}}
+</style>
+</head>
+<body>
+
+<section class="band hero">
+ <div class="in">
+  <h1>Silfo</h1>
+  <p class="lede">Conceito de uma asa voadora de 4 metros movida a vento iónico. Não tem hélices, motores nem lemes: nenhuma peça se mexe. O ar é acelerado por eletricidade numa ranhura ao longo do bordo de fuga.</p>
+ </div>
+ <div id="stage" aria-label="Modelo 3D da asa Silfo. Arraste para rodar, use a roda ou dois dedos para aproximar.">
+  <div id="load">A carregar o modelo 3D…</div>
+ </div>
+ <div class="in">
+  <div class="ctl">
+   <div>
+    <label for="kv">Tensão nos emissores: <span id="kvo">34,3 kV</span></label>
+    <input id="kv" type="range" min="10" max="40" step="0.1" value="34.3">
+   </div>
+   <div class="ro"><b id="rT">1,90 N</b><span>impulso</span></div>
+   <div class="ro"><b id="rP">466 W</b><span>potência na descarga</span></div>
+   <div class="ro"><b id="rE">4,1 N/kW</b><span>impulso por potência</span></div>
+   <div class="ro"><b id="rA">31 min</b><span>autonomia (só bateria)</span></div>
+   <div id="state" aria-live="polite">Cruzeiro nivelado a 7 m/s.</div>
+  </div>
+  <div class="btns">
+   <button id="bCut" aria-pressed="false">Ver por dentro</button>
+   <button id="bRot" aria-pressed="true">Rotação automática</button>
+  </div>
+  <p class="note" style="margin-top:12px">Valores estimados a partir de resultados publicados (ver fontes). O impulso cresce com V·(V−V₀) e a potência com V²·(V−V₀), com início da descarga em V₀ ≈ 12 kV. Por isso, quanto mais tensão, menos impulso por watt.</p>
+ </div>
+</section>
+
+<section class="band">
+ <div class="in">
+  <h2>Ficha técnica</h2>
+  <div class="figs">
+   <div><b>4,0 m</b><span>envergadura, 1,68 m² de asa</span></div>
+   <div><b>3,0 kg</b><span>massa total</span></div>
+   <div><b>7 m/s</b><span>cruzeiro (25 km/h)</span></div>
+   <div><b>1,9 N</b><span>impulso necessário (L/D ≈ 16)</span></div>
+   <div><b>~550 W</b><span>tirados da bateria</span></div>
+   <div><b>~30 min</b><span>autonomia; ~40 min com sol</span></div>
+   <div><b class="a">0</b><span>peças móveis</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+ <div class="in two">
+  <div>
+   <h2>Para onde vai cada grama</h2>
+   <p style="color:var(--mute)">A bateria e o conversor de alta tensão pesam metade do avião. É esta conta que decide se uma asa iónica voa ou não.</p>
+   <div id="mass"></div>
+  </div>
+  <div>
+   <h2>Como fecha a conta</h2>
+   <div class="steps">
+    <div><b>1</b><span>3,0 kg pesam 29,4 N. A 7 m/s, com 1,68 m² de asa, a sustentação pede um coeficiente de 0,63, normal para um perfil com reflexão.</span></div>
+    <div><b>2</b><span>Com uma eficiência aerodinâmica (L/D) de 16, a resistência do ar é de 1,84 N. O propulsor tem de dar cerca de 1,9 N.</span></div>
+    <div><b>3</b><span>Uma ranhura com 2,4 m de comprimento e 3,2 cm de altura tem 0,077 m². A 26 N/m², o melhor valor medido em 2024, dá 2,0 N.</span></div>
+    <div><b>4</b><span>A cerca de 4 N/kW, isso custa ~470 W na descarga, ou ~550 W tirados da bateria, com o conversor a 85%.</span></div>
+    <div><b>5</b><span>1,1 kg de células a 260 Wh/kg guardam 286 Wh, o que dá cerca de 31 minutos. A pele solar, com ~150 W em voo, estica para ~40 minutos.</span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="in">
+  <h2>Seis ideias que a separam do que já voou</h2>
+  <div class="ideas" id="ideas"></div>
+ </div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+ <div class="in">
+  <h2>Face ao avião iónico do MIT (2018)</h2>
+  <div class="scroll">
+   <table class="cmp">
+    <thead><tr><th></th><th>MIT, 2018</th><th>Silfo (conceito)</th></tr></thead>
+    <tbody>
+     <tr><td>Envergadura</td><td>cerca de 5 m</td><td>4 m</td></tr>
+     <tr><td>Massa</td><td>cerca de 2,45 kg</td><td>3,0 kg</td></tr>
+     <tr><td>Propulsor</td><td>fios e perfis expostos debaixo da asa</td><td>8–10 andares embutidos no bordo de fuga</td></tr>
+     <tr><td>Impulso por área</td><td>cerca de 10× menos do que em 2024</td><td>~26 N/m² (valor de bancada, 2024)</td></tr>
+     <tr><td>Controlo</td><td>superfícies móveis com servos</td><td>plasma e impulso diferencial</td></tr>
+     <tr><td>Voo</td><td>cerca de 60 m, em linha reta</td><td>objetivo: ~30 min</td></tr>
+    </tbody>
+   </table>
+  </div>
+  <p class="note" style="margin-top:12px">O Silfo assenta inteiramente no trabalho do MIT e de outros laboratórios: é a combinação das peças que é nova, não as peças.</p>
+ </div>
+</section>
+
+<section class="band">
+ <div class="in">
+  <h2>Onde isto ainda é ficção</h2>
+  <div class="risk" id="risk"></div>
+ </div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+ <div class="in two">
+  <div>
+   <h2>Primeiro passo, na bancada</h2>
+   <p>Não é preciso construir a asa para testar a ideia central. Basta um troço de 20 cm da ranhura, com 2 andares, dentro de uma conduta, assente numa balança.</p>
+   <div class="steps">
+    <div><b>1</b><span>Conduta de 20 × 3,2 cm com dois pares de emissor (fio fino) e coletor (perfil de alumínio).</span></div>
+    <div><b>2</b><span>Célula de carga com HX711 ligada ao Pico W, para medir o impulso em mN.</span></div>
+    <div><b>3</b><span>Módulo de alta tensão com corrente limitada e medição da corrente, para calcular N/m² e mN/W.</span></div>
+    <div><b>4</b><span>Comparar com os 26 N/m² e os 2–4 mN/W publicados. Cada andar acrescentado é uma experiência.</span></div>
+   </div>
+  </div>
+  <div>
+   <h2>Regras de segurança</h2>
+   <p>Alta tensão de 10–40 kV mata se a fonte puder dar corrente. Usa só fontes com corrente limitada, nunca condensadores grandes, e uma vara de descarga antes de tocar em qualquer coisa. Trabalha com uma mão de cada vez, numa caixa isolada, com ventilação por causa do ozono e nunca sozinho.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="in">
+  <h2>Fontes</h2>
+  <ul class="src">
+   <li><a href="https://www.nature.com/articles/s41586-018-0707-9">Xu et al., Flight of an aeroplane with solid-state propulsion, Nature, 2018</a></li>
+   <li><a href="https://aeroastro.mit.edu/?p=16933">MIT AeroAstro: order-of-magnitude improvement in EAD thrust density with multistaged ducted thrusters, 2024</a></li>
+   <li><a href="https://drl.ece.utah.edu/wp-content/uploads/sites/155/2023/08/RALHighARDucted.pdf">Nelson e Drew, high aspect ratio ducted EAD thrusters, IEEE RA-L, 2024</a></li>
+   <li><a href="https://ntrs.nasa.gov/citations/20250001538">NASA NTRS: aeronaves com propulsores de vários andares em conduta, 2025</a></li>
+   <li><a href="https://dx.doi.org/10.3390/drones8030114">Modeling of the flight performance of a plasma-propelled drone, Drones, 2024</a></li>
+  </ul>
+ </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const nf=(x,d)=>x.toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+const MASS=[['Bateria',1.10,1],['Estrutura',0.85,0],['Conversor de alta tensão',0.45,1],['Propulsor',0.30,0],['Pele solar',0.15,0],['Aviónica e plasma',0.15,0]];
+$('mass').innerHTML=MASS.map(([n,k,a])=>`<div class="bar"><span>${n}</span><i class="${a?'a':''}" style="width:${k/1.1*100}%"></i><em>${nf(k,2)} kg</em></div>`).join('');
+
+const IDEAS=[
+ ['Propulsor de vários andares em conduta','t1','Demonstrado em bancada','Cada andar volta a acelerar o ar que o anterior já empurrou. O MIT mediu 10 vezes mais impulso por área do que no avião de 2018.'],
+ ['Ranhura embutida no bordo de fuga','t2','Conceito','O propulsor engole o ar lento que escorre pela asa (a camada limite) e devolve-o rápido. É assim que se reduz a resistência total, e os elétrodos deixam de estar pendurados ao vento.'],
+ ['Controlo por plasma, sem lemes','t2','Atuadores testados; avião, conceito','Faixas de descarga de barreira dielétrica junto ao bordo de ataque alteram o escoamento em milissegundos. A 7 m/s têm força suficiente para arfagem e rolamento, segundo a literatura, mas ninguém pilotou um avião inteiro assim, tanto quanto sei.'],
+ ['Guinada por impulso diferencial','t2','Conceito','A ranhura está dividida em segmentos independentes. Mais tensão de um lado do que do outro vira o nariz, sem leme vertical.'],
+ ['Pele solar flexível','t1','Tecnologia comercial','Células finas no dorso dão cerca de 150 W em voo: não chegam para voar sem bateria, mas esticam a autonomia em cerca de um terço.'],
+ ['Estrutura que é circuito','t2','Conceito','As longarinas de carbono são a ligação à terra dos coletores e a blindagem do conversor. Cada grama serve duas funções.']
+];
+$('ideas').innerHTML=IDEAS.map(([h,t,s,p])=>`<div><span class="tag ${t}">${s}</span><h3>${h}</h3><p>${p}</p></div>`).join('');
+
+const RISK=[
+ ['Eficiência de 2 a 3%','Só cerca de 2–3% da energia da bateria acaba como impulso útil. Uma hélice elétrica faria o mesmo trabalho com muito menos energia. O vento iónico ganha no silêncio e na ausência de peças móveis, não na eficiência.'],
+ ['Impulso medido parado','Os 26 N/m² foram medidos em bancada. Com o avião em movimento o ar já entra com velocidade, e o ganho de cada andar pode ser menor.'],
+ ['Humidade e chuva','Ar húmido ou gotas de água provocam arcos entre os elétrodos. Esta asa só voaria com tempo seco.'],
+ ['Ozono e óxidos de azoto','A descarga produz ozono e NOx. É pouco ao ar livre, mas conta em espaços fechados e para quem trabalha na bancada.'],
+ ['Conversor leve de 30–40 kV','É a peça mais difícil: tem de transformar centenas de watts em dezenas de quilovolts e pesar menos de meio quilo.'],
+ ['Controlo só por plasma','Os atuadores de plasma são fracos. A 7 m/s chegam no papel, mas uma rajada de vento pode pedir mais força do que conseguem dar.']
+];
+$('risk').innerHTML=RISK.map(([h,p])=>`<div><h3>${h}</h3><p>${p}</p></div>`).join('');
+
+const V0=12,VR=34.3,TR=1.9,PR=466,DRAG=1.84,WN=29.4,V_AIR=7,BAT=286,ETA=0.85;
+let thrustFrac=1;
+function physics(){
+ const V=+$('kv').value;
+ const f=V>V0?V*(V-V0)/(VR*(VR-V0)):0;
+ const T=TR*f, P=PR*(V>V0?V*V*(V-V0)/(VR*VR*(VR-V0)):0);
+ $('kvo').textContent=nf(V,1)+' kV';
+ $('rT').textContent=nf(T,2)+' N';
+ $('rP').textContent=nf(P,0)+' W';
+ $('rE').textContent=P>1?nf(T/P*1000,1)+' N/kW':'—';
+ $('rA').textContent=P>1?nf(BAT/(P/ETA)*60,0)+' min':'—';
+ const vz=(T-DRAG)*V_AIR/WN;
+ let s;
+ if(T<0.01)s='Sem descarga: abaixo de ~12 kV o ar não ioniza. A asa plana a descer.';
+ else if(Math.abs(vz)<0.03)s='Cruzeiro nivelado a 7 m/s.';
+ else if(vz<0)s=`Impulso insuficiente: plana a descer ${nf(-vz,2)} m/s.`;
+ else s=`Excesso de impulso: sobe a ${nf(vz,2)} m/s.`;
+ $('state').textContent=s;
+ thrustFrac=T/TR;
+}
+$('kv').addEventListener('input',physics);
+physics();
+
+const stage=$('stage');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function init(){
+ if(!window.THREE||!THREE.OrbitControls){$('load').textContent='Não foi possível carregar o motor 3D.';return}
+ let renderer;
+ try{renderer=new THREE.WebGLRenderer({antialias:true})}catch(e){$('load').textContent='Este navegador não suporta WebGL.';return}
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ stage.appendChild(renderer.domElement);
+ $('load').remove();
+ const scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x070b12);
+ scene.fog=new THREE.Fog(0x070b12,9,24);
+ const camera=new THREE.PerspectiveCamera(30,1,0.05,120);
+ camera.position.set(4.7,3.5,4.2);
+ const controls=new THREE.OrbitControls(camera,renderer.domElement);
+ controls.target.set(0,0.28,0.6);
+ controls.enableDamping=true;controls.autoRotate=!reduce;controls.autoRotateSpeed=0.55;
+ controls.minDistance=1.6;controls.maxDistance=12;controls.enablePan=false;
+ controls.addEventListener('start',()=>{stage.style.cursor='grabbing'});
+ controls.addEventListener('end',()=>{stage.style.cursor='grab'});
+
+ scene.add(new THREE.HemisphereLight(0x9fb2d6,0x0b1018,0.35));
+ const sun=new THREE.DirectionalLight(0xffffff,0.8);sun.position.set(3,6,-3);scene.add(sun);
+ const rim=new THREE.DirectionalLight(0x8e9cff,0.45);rim.position.set(-3,1.5,6);scene.add(rim);
+
+ const NP=72;
+ function sec(s){
+  const as=Math.abs(s),g=Math.exp(-((as/0.18)**2)),g2=Math.exp(-((as/0.22)**2));
+  const c=0.22+0.40*(1-as/2)+0.28*g;
+  const zle=0.53*as-0.15*Math.exp(-((as/0.2)**2));
+  const w=3*Math.PI/180*(as/2);
+  return{o:new THREE.Vector3(s,Math.tan(2*Math.PI/180)*as,zle),c,t:0.10+0.07*g2,cam:0.022,
+   cd:new THREE.Vector3(0,Math.sin(w),Math.cos(w)),nd:new THREE.Vector3(0,Math.cos(w),-Math.sin(w))};
+ }
+ const yt=(t,x)=>5*t*(0.2969*Math.sqrt(x)-0.1260*x-0.3516*x*x+0.2843*x**3-0.1036*x**4);
+ const yc=(m,x)=>m*Math.sin(Math.PI*x)*(1-1.5*x);
+ function pt(S,x,v){return S.o.clone().addScaledVector(S.cd,x*S.c).addScaledVector(S.nd,v*S.c)}
+ function surf(s,x,up){const S=sec(s);return pt(S,x,yc(S.cam,x)+(up?1:-1)*yt(S.t,x))}
+ function mid(s,x){const S=sec(s);return pt(S,x,yc(S.cam,x))}
+
+ function loft(secs,caps){
+  const pos=[],uv=[],idx=[],R=NP+1;
+  secs.forEach((S,j)=>{
+   for(let i=0;i<=NP;i++){
+    const a=i/NP,x=0.5*(1+Math.cos(2*Math.PI*a)),sg=a<0.5?1:-1;
+    const p=pt(S,x,yc(S.cam,x)+sg*yt(S.t,x));
+    pos.push(p.x,p.y,p.z);uv.push(a,j/(secs.length-1));
+   }
+  });
+  for(let j=0;j<secs.length-1;j++)for(let i=0;i<NP;i++){const a=j*R+i,b=a+R;idx.push(a,b,a+1,a+1,b,b+1)}
+  if(caps)[0,secs.length-1].forEach(j=>{
+   const S=secs[j],c=pt(S,0.4,yc(S.cam,0.4)),k=pos.length/3;
+   pos.push(c.x,c.y,c.z);uv.push(0.5,j?1:0);
+   for(let i=0;i<NP;i++)idx.push(k,j*R+i,j*R+i+1);
+  });
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  g.setIndex(idx);g.computeVertexNormals();return g;
+ }
+
+ function tex(draw){const cv=document.createElement('canvas');cv.width=cv.height=1024;const x=cv.getContext('2d');draw(x,1024);const t=new THREE.CanvasTexture(cv);t.anisotropy=4;return t}
+ const A=x=>Math.acos(2*x-1)/(2*Math.PI);
+ const Vs=s=>(s+2)/4;
+ const skin=tex((x,N)=>{
+  x.fillStyle='#aeb6c2';x.fillRect(0,0,N,N);
+  const u0=A(0.62),u1=A(0.12);
+  [[-1.85,-0.35],[0.35,1.85]].forEach(([s0,s1])=>{
+   const v0=Vs(s0),v1=Vs(s1),cu=(u1-u0)/9,cv=(v1-v0)/40;
+   for(let i=0;i<9;i++)for(let j=0;j<40;j++){
+    x.fillStyle=(i+j)%2?'#14213a':'#172744';
+    x.fillRect((u0+i*cu)*N+1,(1-(v0+(j+1)*cv))*N+1,cu*N-2,cv*N-2);
+   }
+  });
+  x.fillStyle='#04060a';x.fillRect(A(0.71)*N,(1-Vs(1.2))*N,(A(0.68)-A(0.71))*N,(Vs(1.2)-Vs(-1.2))*N);
+  x.fillStyle='#b9c1cd';
+  for(let k=0;k<6;k++)x.fillRect(0,(1-Vs(-1.2+k*0.48))*N-1,A(0.8)*N,2);
+ });
+ const glowMap=tex((x,N)=>{
+  x.fillStyle='#000';x.fillRect(0,0,N,N);x.fillStyle='#fff';
+  [[-1.9,-0.5],[0.5,1.9]].forEach(([s0,s1])=>{
+   x.fillRect(A(0.035)*N,(1-Vs(s1))*N,(A(0.025)-A(0.035))*N,(Vs(s1)-Vs(s0))*N);
+   x.fillRect(A(0.075)*N,(1-Vs(s1))*N,(A(0.065)-A(0.075))*N,(Vs(s1)-Vs(s0))*N);
+  });
+ });
+ const skinMat=new THREE.MeshStandardMaterial({map:skin,roughness:0.42,metalness:0.12,side:THREE.DoubleSide,
+  emissive:new THREE.Color(0x7fd0ff),emissiveMap:glowMap,emissiveIntensity:1});
+ const wingSecs=[];for(let i=0;i<=96;i++)wingSecs.push(sec(-2+4*i/96));
+ const wing=new THREE.Mesh(loft(wingSecs,true),skinMat);scene.add(wing);
+
+ const tip=sec(2);
+ [1,-1].forEach(sg=>{
+  const ss=[];
+  for(let k=0;k<=10;k++){const h=0.3*k/10;
+   ss.push({o:new THREE.Vector3(sg*(2+0.07*(h/0.3)**2),tip.o.y+h,tip.o.z+0.02+0.4*h),c:0.21-0.1*(h/0.3),t:0.085,cam:0,
+    cd:new THREE.Vector3(0,0,1),nd:new THREE.Vector3(sg,0,0)});}
+  scene.add(new THREE.Mesh(loft(ss,true),skinMat));
+ });
+
+ const glowMat=new THREE.MeshBasicMaterial({color:0xb4c0ff,side:THREE.DoubleSide,toneMapped:false});
+ const lipMat=new THREE.MeshStandardMaterial({color:0x10151e,roughness:0.6,side:THREE.DoubleSide});
+ function ribbon(s0,s1,n,f,mat){
+  const pos=[],idx=[];
+  for(let i=0;i<=n;i++){const s=s0+(s1-s0)*i/n,[a,b]=f(s);pos.push(a.x,a.y,a.z,b.x,b.y,b.z);
+   if(i<n){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+  return new THREE.Mesh(g,mat);
+ }
+ const SL=1.2;
+ const teAt=s=>{const S=sec(s);return{p:pt(S,1,0),n:S.nd,d:S.cd}};
+ scene.add(ribbon(-SL,SL,60,s=>{const{p,n,d}=teAt(s);return[p.clone().addScaledVector(n,0.022).addScaledVector(d,-0.004),p.clone().addScaledVector(n,-0.022).addScaledVector(d,-0.004)]},lipMat));
+ const slot=ribbon(-SL,SL,60,s=>{const{p,n,d}=teAt(s);return[p.clone().addScaledVector(n,0.014).addScaledVector(d,0.004),p.clone().addScaledVector(n,-0.014).addScaledVector(d,0.004)]},glowMat);
+ scene.add(slot);
+
+ const inner=new THREE.Group();inner.visible=false;scene.add(inner);
+ const emLine=new THREE.LineBasicMaterial({color:0xb4c0ff,toneMapped:false});
+ const colMat=new THREE.MeshStandardMaterial({color:0x5b6576,metalness:0.7,roughness:0.35,side:THREE.DoubleSide});
+ for(let k=0;k<8;k++){
+  const xf=0.70+k*0.033;
+  const pts=[];for(let i=0;i<=40;i++){const s=-SL+2*SL*i/40;pts.push(mid(s,xf))}
+  inner.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),emLine));
+  inner.add(ribbon(-SL,SL,40,s=>{const S=sec(s),x=xf+0.014,h=yt(S.t,x)*0.75,c=yc(S.cam,x);return[pt(S,x,c+h),pt(S,x,c-h)]},colMat));
+ }
+ const sparPts=[];for(let i=0;i<=40;i++)sparPts.push(mid(-1.9+3.8*i/40,0.28));
+ inner.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sparPts),80,0.012,10),new THREE.MeshStandardMaterial({color:0x22252c,roughness:0.5,metalness:0.4})));
+ const batMat=new THREE.MeshStandardMaterial({color:0x2a8a78,roughness:0.5});
+ [-0.24,-0.08,0.08,0.24].forEach(s=>{const b=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.045,0.2),batMat);b.position.copy(mid(s,0.32));inner.add(b)});
+ const conv=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.04,0.1),new THREE.MeshStandardMaterial({color:0xb06a3b,metalness:0.6,roughness:0.35}));
+ conv.position.copy(mid(0,0.58));inner.add(conv);
+ const cab=new THREE.LineBasicMaterial({color:0xd08a55});
+ [-0.6,0.6].forEach(s=>inner.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([mid(0,0.6),mid(s*0.5,0.66),mid(s,0.7)]),cab)));
+
+ const NPART=1400,ppos=new Float32Array(NPART*3),pcol=new Float32Array(NPART*3),life=new Float32Array(NPART),spd=new Float32Array(NPART),org=new Float32Array(NPART);
+ const pg=new THREE.BufferGeometry();
+ pg.setAttribute('position',new THREE.BufferAttribute(ppos,3));pg.setAttribute('color',new THREE.BufferAttribute(pcol,3));
+ const pmat=new THREE.PointsMaterial({size:0.02,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
+ scene.add(new THREE.Points(pg,pmat));
+ const TE=[];for(let i=0;i<=120;i++){const s=-SL+2*SL*i/120;TE.push(teAt(s))}
+ function spawn(i){const e=TE[(Math.random()*TE.length)|0];const j=(Math.random()-0.5)*0.022;
+  ppos[i*3]=e.p.x;ppos[i*3+1]=e.p.y+j;ppos[i*3+2]=e.p.z+0.006;life[i]=Math.random();spd[i]=0.55+Math.random()*0.5;org[i]=e.p.z}
+ for(let i=0;i<NPART;i++){spawn(i);life[i]=Math.random()}
+
+ const sg=new THREE.BufferGeometry(),sp=[];
+ for(let i=0;i<700;i++){const u=Math.random()*2-1,t=Math.random()*Math.PI*2,r=40,q=Math.sqrt(1-u*u);sp.push(r*q*Math.cos(t),Math.abs(r*u)*0.9+2,r*q*Math.sin(t))}
+ sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
+ scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0x8090b0,size:0.09,fog:false})));
+
+ const rt=new THREE.WebGLRenderTarget(2,2,{type:THREE.HalfFloatType});
+ const composer=new THREE.EffectComposer(renderer,rt);
+ composer.addPass(new THREE.RenderPass(scene,camera));
+ const bloom=new THREE.UnrealBloomPass(new THREE.Vector2(2,2),0.9,0.5,1.02);
+ composer.addPass(bloom);
+
+ const LBL=[['Ranhura iónica, 8 andares',()=>teAt(0).p.clone().add(new THREE.Vector3(0,0.03,0.02))],
+  ['Entrada da camada limite',()=>surf(0.75,0.69,true)],
+  ['Atuadores de plasma',()=>surf(1.45,0.03,true)],
+  ['Pele solar',()=>surf(-1.1,0.35,true)],
+  ['Winglet',()=>new THREE.Vector3(-2.03,tip.o.y+0.3,tip.o.z+0.18)]];
+ const labels=LBL.map(([t,f])=>{const el=document.createElement('div');el.className='lbl';el.textContent=t;stage.appendChild(el);return{el,p:f()}});
+
+ function size(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);composer.setSize(w,h);bloom.resolution.set(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
+ const ro=new ResizeObserver(size);ro.observe(stage);size();
+
+ const tmp=new THREE.Vector3();
+ function place(){const w=stage.clientWidth,h=stage.clientHeight;
+  labels.forEach(L=>{tmp.copy(L.p).project(camera);const vis=tmp.z<1&&Math.abs(tmp.x)<0.98&&Math.abs(tmp.y)<0.96;
+   L.el.style.display=vis?'flex':'none';L.x=(tmp.x*0.5+0.5)*w-5;L.y=(-tmp.y*0.5+0.5)*h;L.vis=vis});
+  const done=[];labels.filter(L=>L.vis).sort((a,b)=>a.y-b.y).forEach(L=>{L.w=L.el.offsetWidth;
+   for(let n=0;n<6;n++){const hit=done.find(D=>Math.abs(D.y-L.y)<26&&L.x<D.x+D.w&&D.x<L.x+L.w);if(!hit)break;L.y=hit.y+26}
+   done.push(L);L.el.style.transform=`translate(${L.x}px,${L.y}px) translateY(-50%)`})}
+
+ let cut=false;
+ $('bCut').addEventListener('click',()=>{cut=!cut;$('bCut').setAttribute('aria-pressed',cut);
+  skinMat.transparent=cut;skinMat.opacity=cut?0.14:1;skinMat.depthWrite=!cut;skinMat.needsUpdate=true;inner.visible=cut});
+ $('bRot').addEventListener('click',()=>{controls.autoRotate=!controls.autoRotate;$('bRot').setAttribute('aria-pressed',controls.autoRotate)});
+ if(reduce)$('bRot').setAttribute('aria-pressed','false');
+
+ const clock=new THREE.Clock();let t=0;
+ function frame(){
+  const dt=Math.min(clock.getDelta(),0.05);t+=dt;
+  const f=thrustFrac,k=f>0?0.6+2.4*Math.min(f,1.6):0;
+  glowMat.color.setRGB(0.70*k,0.75*k,1.0*k);
+  emLine.color.setRGB(0.55*k*0.6,0.6*k*0.6,0.9*k*0.6);
+  skinMat.emissiveIntensity=f>0?0.9+0.5*Math.sin(t*9)*(reduce?0:1):0;
+  for(let i=0;i<NPART;i++){
+   life[i]+=dt*0.85;
+   if(life[i]>=1)spawn(i),life[i]=0;
+   ppos[i*3+2]+=spd[i]*dt*(0.3+0.9*Math.min(f,1.6));
+   const a=f>0?(1-life[i])*Math.min(1,f)*0.9:0;
+   pcol[i*3]=0.62*a;pcol[i*3+1]=0.68*a;pcol[i*3+2]=1.0*a;
+  }
+  pg.attributes.position.needsUpdate=true;pg.attributes.color.needsUpdate=true;
+  controls.update();composer.render();place();
+  requestAnimationFrame(frame);
+ }
+ frame();
+}
+if(document.readyState==='complete')init();else addEventListener('load',init);
+}
+</script>
+</body>
+</html>
