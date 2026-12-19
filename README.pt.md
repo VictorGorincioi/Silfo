@@ -8,7 +8,8 @@ O projeto tem duas partes:
 
 | Pasta | O que é | Estado |
 |---|---|---|
-| [`silfo/`](silfo/) | **Silfo**, o conceito de uma asa voadora de 4 m movida a vento iónico, numa página 3D interativa | Conceito |
+| [`silfo/`](silfo/) | **Silfo**, uma asa voadora de 4 m movida a vento iónico: página 3D interativa e modelo de dimensionamento (`silfo/calc/`) | Conceito, rev. B |
+| [`docs/`](docs/) | Documento de projeto de engenharia, em [português](docs/silfo-projeto.pt.md) e [inglês](docs/silfo-design.md) | Calculado |
 | [`bancada-ionica/`](bancada-ionica/) | **Propulsor de bancada**: propulsor iónico de 3 andares em conduta, numa célula de carga, medido por um Raspberry Pi Pico W | Em construção |
 
 As duas páginas HTML estão em português. Para ver uma, descarrega o repositório e abre o `index.html` dela no navegador; a página do Silfo precisa de internet para a biblioteca 3D.
@@ -17,36 +18,32 @@ As duas páginas HTML estão em português. Para ver uma, descarrega o repositó
 
 ---
 
-## Silfo, o conceito
+## Silfo, o conceito (rev. B)
 
-Uma asa voadora sem cauda, com uma "ranhura iónica" fina ao longo do bordo de fuga, no lugar das hélices.
+Uma asa voadora sem cauda com um **duto dorsal central** que aloja um propulsor iónico de 10 andares: o ar entra por cima do corpo central e sai pelo bordo de fuga. Dimensionada com contas completas no **[documento de projeto](docs/silfo-projeto.pt.md)**, gerado por um modelo que se pode correr, [`silfo/calc/silfo_design.py`](silfo/calc/silfo_design.py).
 
 | | |
 |---|---|
-| Envergadura / área de asa | 4,0 m / 1,68 m² |
-| Massa | 3,0 kg |
-| Velocidade de cruzeiro | 7 m/s (25 km/h) |
-| Impulso necessário | ~1,9 N (L/D ≈ 16) |
-| Potência tirada da bateria | ~550 W |
-| Autonomia | ~30 min só com bateria, ~40 min com pele solar |
-| Peças móveis | 0 |
+| Envergadura / área / alongamento | 4,0 m / 1,77 m² / 9,0 |
+| Massa | 4,0 kg (carga alar 22 N/m²) |
+| Cruzeiro / perda | 8,1 / 6,0 m/s |
+| L/D de cruzeiro | 17,0 |
+| Propulsor | duto 0,85 × 0,13 m, 10 andares, 92 m de fio de 0,05 mm |
+| Impulso de cruzeiro | 2,31 N a 14,3 kV, 55 mA |
+| Potência da bateria | 937 W (8S2P, células 21700, 245 Wh úteis) |
+| Autonomia / alcance | ~16 min / ~7,7 km |
+| Eficiência global | 2,4 % (a versão com hélice gastaria 41 W e voaria ~6 h) |
 
-**As ideias, e até que ponto cada uma está provada:**
-- **Propulsor de vários andares em conduta.** Cada andar volta a acelerar o ar. *Demonstrado em bancada (MIT, 2024).*
-- **Ranhura embutida no bordo de fuga.** Engole o ar lento da camada limite, por isso não há elétrodos pendurados ao vento. *Conceito.*
-- **Atuadores de plasma para arfagem e rolamento** (descarga de barreira dielétrica, DBD), sem superfícies de controlo. *Os atuadores estão provados; um avião inteiro controlado assim é conceito.*
-- **Guinada por impulso diferencial** entre segmentos independentes da ranhura. *Conceito.*
-- **Pele solar flexível.** *Tecnologia comercial.*
-- **Longarinas de carbono que servem também de terra dos coletores.** *Conceito.*
+**O que as contas mudaram face à primeira estimativa (rev. A):**
+- A ranhura fina no bordo de fuga não cabia: só havia 0,020 m² dentro da espessura da asa, contra ~0,11 m² necessários. Passou a duto central.
+- O fecho de massa mudou o ótimo de 3 kg para 4 kg.
+- A pele solar saiu: 135 W não pagam 0,29 kg.
+- O controlo só por plasma dá 1/4,5 da taxa de rolamento necessária, por isso a rev. B usa 2 elevons com servos. A propulsão continua sem peças móveis.
+- A autonomia desceu de ~30 para ~16 min, porque o conversor de alta tensão pesa 1,0 kg.
 
-**O que ainda é ficção científica:**
-- Só cerca de 2–3% da energia da bateria vira impulso útil. Uma hélice faz o mesmo trabalho com cerca de 20× menos energia.
-- O melhor impulso por área (26 N/m²) foi medido com o propulsor parado. Em voo pode ser menor.
-- Ar húmido e chuva provocam arcos elétricos.
-- A descarga produz ozono e NOx.
-- Um conversor leve de 30–40 kV é a peça mais difícil de construir.
-
-O limite de eficiência vem de `impulso / potência = d / (μ·V)`, em que d é a distância entre elétrodos, μ a mobilidade dos iões e V a tensão. Abaixo de ~10–12 kV o ar não ioniza, o que deixa a eficiência muito abaixo da de uma hélice.
+**As alavancas que mais contam:**
+- **Potência específica do conversor:** de 1,2 para 3 kW/kg, a autonomia passa de 16 para 23 min.
+- **Impulso por potência:** 30 minutos exigem ~6 N/kW, o dobro do melhor medido. O limite físico é `T/P = η·d/(μ·V)`: abaixo de poucos kV o ar não ioniza, o que deixa a eficiência muito abaixo da de uma hélice.
 
 ---
 

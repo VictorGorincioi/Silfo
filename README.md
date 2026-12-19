@@ -8,7 +8,8 @@ The project has two parts:
 
 | Folder | What it is | Status |
 |---|---|---|
-| [`silfo/`](silfo/) | **Silfo**, the concept of a 4 m flying wing driven by ionic wind, shown as an interactive 3D page | Concept |
+| [`silfo/`](silfo/) | **Silfo**, a 4 m flying wing driven by ionic wind: interactive 3D page and sizing model (`silfo/calc/`) | Concept, rev. B |
+| [`docs/`](docs/) | Engineering design document, in [English](docs/silfo-design.md) and [Portuguese](docs/silfo-projeto.pt.md) | Calculated |
 | [`bancada-ionica/`](bancada-ionica/) | **Bench thruster**: a 3-stage ducted ionic thruster on a load cell, measured by a Raspberry Pi Pico W | Being built |
 
 The two HTML pages are written in Portuguese. To view one, download the repository and open its `index.html` in a browser; the Silfo page needs an internet connection for its 3D library.
@@ -17,36 +18,32 @@ The two HTML pages are written in Portuguese. To view one, download the reposito
 
 ---
 
-## Silfo, the concept
+## Silfo, the concept (rev. B)
 
-A tailless flying wing with a thin "ion slot" along its trailing edge, in place of propellers.
+A tailless flying wing with a **central dorsal duct** holding a 10-stage ionic thruster: air enters on top of the centre body and leaves through the trailing edge. Sized with full calculations in the **[engineering design document](docs/silfo-design.md)**, produced by a runnable model, [`silfo/calc/silfo_design.py`](silfo/calc/silfo_design.py).
 
 | | |
 |---|---|
-| Span / wing area | 4.0 m / 1.68 m² |
-| Mass | 3.0 kg |
-| Cruise speed | 7 m/s (25 km/h) |
-| Thrust needed | ~1.9 N (L/D ≈ 16) |
-| Power drawn from the battery | ~550 W |
-| Endurance | ~30 min on battery, ~40 min with solar skin |
-| Moving parts | 0 |
+| Span / wing area / aspect ratio | 4.0 m / 1.77 m² / 9.0 |
+| Mass | 4.0 kg (wing loading 22 N/m²) |
+| Cruise / stall speed | 8.1 / 6.0 m/s |
+| Cruise L/D | 17.0 |
+| Thruster | duct 0.85 × 0.13 m, 10 stages, 92 m of 0.05 mm wire |
+| Cruise thrust | 2.31 N at 14.3 kV, 55 mA |
+| Battery power | 937 W (8S2P, 21700 cells, 245 Wh usable) |
+| Endurance / range | ~16 min / ~7.7 km |
+| Overall efficiency | 2.4 % (a propeller version would draw 41 W and fly ~6 h) |
 
-**The ideas, and how proven each one is:**
-- **Multi-stage ducted thruster.** Each stage accelerates the air again. *Demonstrated on the bench (MIT, 2024).*
-- **Slot built into the trailing edge.** It ingests the slow boundary-layer air, so no electrodes hang in the wind. *Concept.*
-- **Plasma actuators for pitch and roll** (dielectric-barrier discharge, DBD), with no control surfaces. *The actuators are proven; a whole aircraft flown this way is a concept.*
-- **Yaw by differential thrust** between independent slot segments. *Concept.*
-- **Flexible solar skin.** *Commercial technology.*
-- **Carbon spars that double as the ground of the collectors.** *Concept.*
+**What the calculations changed from the first estimate (rev. A):**
+- The thin trailing-edge slot did not fit: only 0.020 m² was available inside the wing thickness, against ~0.11 m² needed. It became a central duct.
+- Mass closure moved the optimum from 3 kg to 4 kg.
+- The solar skin was dropped: 135 W does not pay for 0.29 kg.
+- Plasma-only roll control gives 1/4.5 of the required roll rate, so rev. B uses 2 servo elevons. Propulsion still has no moving parts.
+- Endurance fell from ~30 to ~16 min, because the high-voltage converter weighs 1.0 kg.
 
-**What is still science fiction:**
-- Only about 2–3% of the battery energy becomes useful thrust. A propeller does the same job with about 20× less energy.
-- The best thrust per area (26 N/m²) was measured static. It may be lower in flight.
-- Humid air and rain cause arcing.
-- The discharge produces ozone and NOx.
-- A light 30–40 kV converter is the hardest part to build.
-
-The efficiency limit comes from `thrust / power = d / (μ·V)`, where d is the electrode gap, μ the ion mobility and V the voltage. Air does not ionise below about 10–12 kV, which caps efficiency far below a propeller's.
+**The levers that matter most:**
+- **Converter specific power:** 1.2 → 3 kW/kg takes endurance from 16 to 23 min.
+- **Thrust-to-power:** 30 minutes needs ~6 N/kW, twice the best measured. The physics limit is `T/P = η·d/(μ·V)`: air does not ionise below a few kV, which caps efficiency far below a propeller's.
 
 ---
 
